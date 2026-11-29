@@ -100,6 +100,7 @@ Només copio el contingut de `public/`. El repositori complet és en una altra c
 | **Qui executa PHP** | PHP-FPM a la web | fpm-fcgi | Correcte |
 | **Pàgina d'inici** | / obre el portal PHP | Títol "Punt de Joc" | Correcte |
 | **Incidència** | Símptoma, comprovació, solució i nova prova | Memòria cau del navegador | Correcte |
+| **Caiguda de PHP-FPM** | 503 sense FPM, 200 en tornar-lo a engegar | 503 i després 200 | Correcte |
 
 ### 4.1 Accés HTTP
 
@@ -212,7 +213,9 @@ curl -s http://localhost/ | grep -o "<title>[^<]*"
 
 ---
 
-## 5. Incidència: el navegador mostrava una versió antiga
+## 5. Incidències
+
+### 5.1 El navegador mostrava una versió antiga
 
 | | |
 | --- | --- |
@@ -221,6 +224,33 @@ curl -s http://localhost/ | grep -o "<title>[^<]*"
 | **Causa** | El navegador tenia la pàgina desada a la memòria cau |
 | **Solució** | Recarregar forçant amb **Ctrl + F5** |
 | **Nova prova** | En recarregar surt la versió nova, igual que amb `curl` |
+
+### 5.2 Portal caigut en aturar PHP-FPM
+
+Prova provocada per veure què passa si falla el servei de PHP.
+
+| Comanda | Per a què |
+| --- | --- |
+| `sudo systemctl stop php8.5-fpm` | Aturar PHP-FPM a propòsit |
+| `curl -sI http://localhost/index.php \| head -n 1` | Veure què respon Apache |
+| `tail -n 2 /var/log/apache2/error.log` | Buscar la causa al registre d'errors |
+| `sudo systemctl start php8.5-fpm` | Tornar a engegar el servei |
+| `curl -sI http://localhost/index.php \| head -n 1` | Comprovar que torna a funcionar |
+
+```
+HTTP/1.1 503 Service Unavailable
+[proxy:error] (2)No such file or directory: AH02454: FCGI: attempt to connect to Unix domain socket /run/php/php8.5-fpm.sock (localhost:8000) failed
+[proxy_fcgi:error] [client ::1:35154] AH01079: failed to make connection to backend: localhost
+HTTP/1.1 200 OK
+```
+
+| | |
+| --- | --- |
+| **Símptoma** | El portal respon **503 Service Unavailable** |
+| **Comprovació** | Al registre d'Apache surt que no pot connectar amb el socket `/run/php/php8.5-fpm.sock` |
+| **Causa** | Amb PHP-FPM aturat el socket no existeix i Apache no té a qui passar el `.php` |
+| **Solució** | Tornar a engegar PHP-FPM amb `systemctl start` |
+| **Nova prova** | El portal torna a respondre **200 OK** |
 
 ---
 

@@ -21,3 +21,4 @@ Apache HTTP Server + PHP-FPM. URL local: `http://localhost/` (se copia `public/`
 ## Evidencias
 
 - [Eric](docs/evidencias/Eric/eric.md)
+- [Jaume](docs/evidencias/Jaume/evidencias_jaume_encargo2.md)

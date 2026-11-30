@@ -1,2 +1,4 @@
 # Configuración privada de Tomcat (credenciales)
 tornejos.xml
+# La del contenedor no lleva credenciales: lee JAVA_DB_PASSWORD del entorno
+!contenedores/java/tornejos.xml

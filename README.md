@@ -16,6 +16,7 @@ Portal de la asociación Punto de Juego. Desde la etapa 3 (AEA3) los datos (acti
 | `java/tornejos.war` | Aplicación Java de torneos (etapa 4) para Tomcat 10.1 |
 | `java/tornejos.xml.example` | Plantilla de la configuración JNDI, sin credenciales |
 | `READMEDATABASE.md` | Material de apoyo del encargo 3 (SQL de creación y carga) |
+| `contenedores/` | Etapa 5: los cuatro servicios en Docker (`compose.yaml`, Dockerfiles, SQL de inicialización y web estática) |
 
 ## Versiones
 
@@ -23,6 +24,7 @@ Portal de la asociación Punto de Juego. Desde la etapa 3 (AEA3) los datos (acti
 - Versión PHP sin base de datos: commit `91a5b56`.
 - Versión PHP + MariaDB: rama `eric/aea3-bdd`.
 - Aplicación Java de torneos: `java/tornejos.war`, sha256 `9777a16281051ab6a289939abd364edc2583544c3c26edb9571a4407e30db336` (MariaDB Connector/J 3.5.11 incluido), rama `eric/aea4-java`.
+- Despliegue en contenedores: carpeta `contenedores/`, rama `eric/aea5-docker`.
 
 ## Requisitos
 
@@ -62,6 +64,102 @@ Requisitos: JDK 17 o 21 y Tomcat 10.1 (en Ubuntu: `openjdk-21-jdk-headless` y `t
 5. Comprobar `http://127.0.0.1:8080/tornejos/`. Logs en `/var/log/tomcat10/`.
 
 Las credenciales reales no se guardan en Git (`tornejos.xml` está en `.gitignore`).
+
+## Despliegue en contenedores (Docker)
+
+Los mismos servicios (Apache, PHP-FPM, MariaDB y Tomcat) en contenedores, sin tocar la instalación nativa. Todo está en `contenedores/` y los comandos se ejecutan desde esa carpeta.
+
+Requisitos: Docker Engine con el plugin Compose (no Docker Desktop) y los puertos 8081, 8082 y 9443 libres. Versiones probadas: Docker Engine 29.10.0, Docker Compose v5.6.0.
+
+### Servicios
+
+| Servicio | Imagen base | Puerto en el anfitrión | Función |
+|---|---|---|---|
+| `web` | `httpd:2.4` | `127.0.0.1:8081` → 80 | Apache; envía los `.php` a `php:9000` por FastCGI |
+| `php` | `php:8.3-fpm` + `pdo_mysql` | — (9000 interno) | Ejecuta el portal y lee la base con `portal_lectura` (solo `SELECT`) |
+| `db` | `mariadb:10.11` | — (3306 interno) | Base `puntdejoc`; datos en el volumen `dades` |
+| `java` | `tomcat:10.1-jdk17-temurin` | `127.0.0.1:8082` → 8080 | `tornejos.war`; registra resultados con `portal_java` (`UPDATE` solo de `resultat`) |
+
+```
+Navegador ─► 127.0.0.1:8081 ─► web ─► php:9000 ─┐
+          └► 127.0.0.1:8082 ─► java ────────────┴─► db:3306 ─► volumen dades
+                 (red interna "aplicacion")
+```
+
+- Los contenedores se comunican por **nombre de servicio** en la red `aplicacion` (`php`, `db`), nunca por `localhost`.
+- Solo se publican 8081 y 8082, y solo en `127.0.0.1`. MariaDB y PHP-FPM no son accesibles desde fuera.
+- Las contraseñas están en `contenedores/.env`, que no se sube a Git. Compose las pasa como variables de entorno; `java/tornejos.xml` lee `${JAVA_DB_PASSWORD}`.
+- El código de PHP y el WAR se copian en las imágenes con `COPY`: si cambian, hay que reconstruir (`docker compose up --build -d web php`).
+- Los datos viven en el volumen `aea2-contenedores_dades`, independiente del MariaDB nativo (`/var/lib/mysql`).
+
+### 1. Primera prueba: web estática
+
+```bash
+docker run -d --name aea2-apache -p 127.0.0.1:8081:80 \
+  --mount type=bind,source="$(pwd)/estatica",target=/usr/local/apache2/htdocs,readonly httpd:2.4
+docker logs aea2-apache
+```
+
+`http://127.0.0.1:8081/` sirve la web estática del equipo (`estatica/`) mediante un *bind mount* de solo lectura: un cambio en los archivos se ve al recargar, sin reiniciar. Antes de Compose hay que liberar el puerto: `docker stop aea2-apache`.
+
+### 2. Portainer (panel de administración)
+
+```bash
+docker volume create portainer_data
+docker run -d -p 127.0.0.1:9443:9443 --name portainer --restart=always \
+  -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:lts
+```
+
+Abrir `https://localhost:9443` y crear el usuario administrador en los primeros 5 minutos (si caduca: `docker restart portainer`).
+
+### 3. Preparar y arrancar los cuatro servicios
+
+```bash
+cp .env.example .env && chmod 600 .env
+# Poner en DB_ROOT_PASSWORD, PHP_DB_PASSWORD y JAVA_DB_PASSWORD el resultado de: openssl rand -hex 16
+docker compose config --quiet            # validar
+docker compose up --build -d db          # esperar a "healthy"
+docker compose up --build -d web         # arranca también php
+docker compose up --build -d java
+docker compose ps
+```
+
+En el primer arranque (volumen vacío) MariaDB ejecuta `sql/10-esquema.sql`, `sql/20-datos.sql` y `sql/30-permisos.sh`. No se vuelven a ejecutar mientras exista el volumen.
+
+- Portal PHP: `http://127.0.0.1:8081/`
+- Gestión de torneos: `http://127.0.0.1:8082/tornejos/`
+
+### 4. Pruebas realizadas
+
+| Prueba | Resultado |
+|---|---|
+| Web estática en el contenedor | Las tres páginas, CSS y JS → 200; ruta inexistente → 404 |
+| Arranque de los cuatro servicios | `db` healthy; PHP 200, Java 200, `resultats.php` 403 (desactivado) |
+| Datos iniciales | Aina 3, Cris 1, Dani 1, Biel 0 |
+| Victoria de B en la partida 3 (Aina / Cris) desde Java | Al recargar PHP, Cris pasa a 4 puntos y queda primero |
+| `docker compose down` + `docker compose up -d` | El resultado se conserva (volumen `dades`) |
+| `docker compose stop db` | PHP y Java → 503; log de php: `getaddrinfo for db failed` |
+| `docker compose start db` | `db` healthy de nuevo; PHP y Java → 200 con los datos intactos |
+
+### Comandos útiles
+
+```bash
+docker compose ps                        # estado
+docker compose logs web php db java      # registros
+docker compose stop / start              # parar / arrancar sin borrar
+docker compose down                      # borra contenedores y red; el volumen se conserva
+```
+
+No usar `docker compose down -v` ni `docker system prune`: borran el volumen y los datos.
+
+### Incidencia: Docker Desktop
+
+Con Docker Desktop instalado, el contexto activo pasa a `desktop-linux` y `docker` deja de usar el Engine del sistema. Para volver al Engine:
+
+```bash
+docker context use default
+sudo systemctl enable --now docker
+```
 
 ## Evidencias
 

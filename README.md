@@ -129,6 +129,23 @@ En el primer arranque (volumen vacío) MariaDB ejecuta `sql/10-esquema.sql`, `sq
 - Portal PHP: `http://127.0.0.1:8081/`
 - Gestión de torneos: `http://127.0.0.1:8082/tornejos/`
 
+### Menú por encargos
+
+La web del contenedor reúne el trabajo de todas las etapas. Cada página tiene el mismo menú, con un acceso por encargo:
+
+| Menú | Encargo | Ruta | Archivo |
+|---|---|---|---|
+| Inicio · Torneo · Actividades | 1 · Web estática | `/estatica/` | `contenedores/estatica/*.html` |
+| PHP | 2 · Web dinámica (datos en arrays) | `/dinamica/` | `contenedores/php/public/dinamica/index.php` |
+| Base de datos | 3 · Portal con MariaDB | `/` | `contenedores/php/public/index.php` |
+| Gestión de torneos | 4 · Java y Tomcat | `http://127.0.0.1:8082/tornejos/` | `contenedores/java/tornejos.war` |
+| Docker | 5 · Contenedores | `/docker.php` | `contenedores/php/public/docker.php` |
+
+- Las páginas PHP incluyen el menú desde `contenedores/php/public/menu.php`. Las estáticas lo llevan escrito con rutas relativas, para que sigan funcionando en la primera prueba con `aea2-apache`; ahí solo responden los tres enlaces del encargo 1.
+- `web/Dockerfile` copia `estatica/` en `/var/www/html/estatica/`.
+- `/docker.php` muestra en vivo qué contenedores responden: versión de Apache, contenedor PHP y contenedor y versión de MariaDB.
+- La aplicación Java es el WAR cerrado: no lleva este menú.
+
 ### 4. Pruebas realizadas
 
 | Prueba | Resultado |
@@ -140,6 +157,7 @@ En el primer arranque (volumen vacío) MariaDB ejecuta `sql/10-esquema.sql`, `sq
 | `docker compose down` + `docker compose up -d` | El resultado se conserva (volumen `dades`) |
 | `docker compose stop db` | PHP y Java → 503; log de php: `getaddrinfo for db failed` |
 | `docker compose start db` | `db` healthy de nuevo; PHP y Java → 200 con los datos intactos |
+| Menú: las 6 páginas del sitio y Java | Todas → 200, con los 7 enlaces |
 
 ### Comandos útiles
 
@@ -163,4 +181,4 @@ sudo systemctl enable --now docker
 
 ## Evidencias
 
-- Eric: [PHP + MariaDB](docs/evidencias/Eric/eric.md) · [Java + Tomcat](docs/evidencias/Eric/eric-java.md)
+- Eric: [PHP + MariaDB](docs/evidencias/Eric/eric.md) · [Java + Tomcat](docs/evidencias/Eric/eric-java.md) · [Contenedores](docs/evidencias/Eric/eric-docker.md)

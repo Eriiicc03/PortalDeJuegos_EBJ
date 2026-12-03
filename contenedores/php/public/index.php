@@ -852,11 +852,7 @@ $jugades = count(array_filter($partides, fn($p) => $p['resultat'] !== null));
   <header>
     <div class="barra">
       <a class="logo" href="#inicio"><span class="logo-dado" data-valor="5" aria-hidden="true"></span>Punt de Joc</a>
-      <nav>
-        <a href="#inicio">Inicio</a>
-        <a href="#actividades">Actividades</a>
-        <a href="#torneo">Torneo</a>
-      </nav>
+<?php $actual = 'bd'; include __DIR__ . '/menu.php'; ?>
     </div>
   </header>
   <main>
@@ -919,7 +915,6 @@ $jugades = count(array_filter($partides, fn($p) => $p['resultat'] !== null));
       <div class="titulo-pagina">
         <h1><?= h($titol_torneig) ?></h1>
         <p>Formato didáctico: victoria <?= PUNTS['victoria'] ?> puntos, empate <?= PUNTS['empat'] ?>, derrota <?= PUNTS['derrota'] ?>. No es un reglamento oficial.</p>
-        <a class="boton azul" href="http://127.0.0.1:8082/tornejos/">Gestionar torneos (Java)</a>
       </div>
       <div class="panel">
         <h2>Participantes</h2>

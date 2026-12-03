@@ -259,6 +259,7 @@ Portainer arranca solo al encender el PC; los cuatro contenedores del proyecto, 
 | Síntoma | Causa | Solución |
 |---|---|---|
 | `service "db" has no container to start`, o salen otros contenedores, o aparece «Gordon / docker ai» | El comando `docker` está usando **Docker Desktop** | `docker context use default`. Para que no vuelva a pasar: desinstálalo (`sudo apt remove docker-desktop` / `sudo dnf remove docker-desktop`) |
+| Al construir: `error getting credentials ... docker-credential-desktop: executable file not found` | Docker Desktop dejó `"credsStore": "desktop"` en `~/.docker/config.json` | `cp ~/.docker/config.json ~/.docker/config.json.bak` y luego `sed -i '/"credsStore": "desktop",/d' ~/.docker/config.json` |
 | `permission denied ... docker.sock` | Tu usuario no está en el grupo `docker` | `sudo usermod -aG docker $USER` y cierra sesión, o usa `sudo docker ...` |
 | `Cannot connect to the Docker daemon` | Docker está parado | `sudo systemctl start docker` |
 | `port is already allocated` / `address already in use` | Otro programa usa el 8081, 8082 o 9443 (a menudo `aea2-apache`) | `docker stop aea2-apache`; para ver quién lo usa: `sudo ss -ltnp \| grep 8081` |

@@ -5,7 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-FPM_CONF=/etc/php/8.5/fpm/pool.d/zz-puntdejoc.conf
+[ -d /etc/php ] || { echo "Este script es para Ubuntu/Lubuntu. En Fedora sigue docs/INSTALACION.md (instalación nativa)."; exit 1; }
+PHP_VER=$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')
+FPM_CONF=/etc/php/$PHP_VER/fpm/pool.d/zz-puntdejoc.conf
 WEB=/var/www/html
 SRC=/var/www/src
 
@@ -55,8 +57,8 @@ env[ALLOW_LAB_WRITE] = 0
 EOF
 fi
 unset PW
-sudo php-fpm8.5 -t
-sudo systemctl reload php8.5-fpm
+sudo "php-fpm$PHP_VER" -t
+sudo systemctl reload "php$PHP_VER-fpm"
 
 paso "5. Despliegue: public/ -> $WEB y src/ -> $SRC"
 sudo install -d -m 755 "$SRC"

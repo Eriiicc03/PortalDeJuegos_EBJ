@@ -1,6 +1,6 @@
 # Punto de Juego · Base de datos (AEA3)
 
-Análisis del modelo, orden de ejecución, cuenta web, conexión PHP y pruebas. El SQL está en [`sql/`](../sql) y el material de apoyo original, en [`READMEDATABASE.md`](../READMEDATABASE.md).
+Análisis del modelo, orden de ejecución, cuenta web, conexión PHP y pruebas. El SQL está en [`sql/`](../sql) y el material de apoyo original, en [`docs/material/encargo3-sql.md`](material/encargo3-sql.md).
 
 ## 1. Del modelo a las tablas
 

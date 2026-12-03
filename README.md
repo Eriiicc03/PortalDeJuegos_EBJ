@@ -2,7 +2,7 @@
 
 Portal de la asociación Punto de Juego (DAW2 · AEA2): actividades, inscripciones, rondas y clasificación de un torneo de juegos de mesa. Cada encargo añade una capa: web estática → PHP → MariaDB → Java con Tomcat → contenedores Docker.
 
-> **¿Quieres instalarlo?** Sigue la [guía de instalación](docs/INSTALACION.md) (Ubuntu, Lubuntu y Fedora). Con Docker son cinco pasos.
+> **¿Quieres instalarlo?** La versión entregable es la rama **`eric/master`**. Sigue la [guía de instalación](docs/INSTALACION.md) (Ubuntu, Lubuntu y Fedora): con Docker son cinco pasos.
 
 ## Estado de los encargos
 
@@ -31,8 +31,8 @@ Para comprobar en tu equipo qué funciona: `bash scripts/comprobar.sh`.
 Con Docker ya instalado ([paso 1 de la guía](docs/INSTALACION.md#paso-1--instalar-docker-git-y-curl)):
 
 ```bash
-git clone https://github.com/Eriiicc03/PortalDeJuegos_EBJ.git
-cd PortalDeJuegos_EBJ && git switch eric/aea5-docker
+git clone -b eric/master https://github.com/Eriiicc03/PortalDeJuegos_EBJ.git
+cd PortalDeJuegos_EBJ
 bash scripts/preparar-docker.sh              # crea las contraseñas (.env)
 cd contenedores && docker compose up --build -d
 ```
@@ -76,6 +76,7 @@ PortalDeJuegos_EBJ/
 | 3 · PHP + MariaDB | rama `eric/aea3-bdd` |
 | 4 · Java + Tomcat | rama `eric/aea4-java`; `java/tornejos.war`, sha256 `9777a16281051ab6a289939abd364edc2583544c3c26edb9571a4407e30db336` (MariaDB Connector/J 3.5.11 incluido) |
 | 5 · Contenedores | rama `eric/aea5-docker`, carpeta `contenedores/` |
+| **Entrega final** | **rama `eric/master`**: todos los encargos, el menú común y la documentación |
 
 ## Seguridad
 

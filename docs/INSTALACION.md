@@ -52,12 +52,15 @@ docker compose version               # debe mostrar una versión
 
 ### Paso 2 · Descargar el proyecto
 
+La versión entregable está en la rama **`eric/master`**:
+
 ```bash
 cd ~
-git clone https://github.com/Eriiicc03/PortalDeJuegos_EBJ.git
+git clone -b eric/master https://github.com/Eriiicc03/PortalDeJuegos_EBJ.git
 cd PortalDeJuegos_EBJ
-git switch eric/aea5-docker
 ```
+
+> Si el repositorio es privado, GitHub te pedirá usuario y un *token* en lugar de la contraseña (o pide al propietario que te añada como colaborador). Sin Git, también puedes descargarlo en GitHub: rama `eric/master` → **Code** → **Download ZIP**, y descomprimirlo.
 
 ### Paso 3 · Preparar la configuración
 

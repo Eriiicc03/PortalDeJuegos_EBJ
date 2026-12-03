@@ -57,5 +57,10 @@ services:
     networks: [aplicacion]
 networks:
   aplicacion:
+    # Rango fijo fuera de 172.16.0.0/12: en el instituto, aulavirtual.iesthosicodina.cat
+    # usa una IP interna de 172.16.0.0/12 y una red de Docker en ese rango lo deja inaccesible.
+    ipam:
+      config:
+        - subnet: 10.254.100.0/24
 volumes:
   dades:

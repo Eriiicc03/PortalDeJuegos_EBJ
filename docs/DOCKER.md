@@ -20,6 +20,7 @@ Navegador ─► 127.0.0.1:8081 ─► web (Apache) ─► php:9000 (PHP-FPM) �
                                                                volumen "dades" (los datos)
 ```
 
+- **Rango de la red.** `compose.yaml` fija la red en `10.254.100.0/24`. El rango por defecto de Docker (`172.16.0.0/12`) choca con la red del instituto: el aula virtual usa una IP interna de ese rango (ver [INSTALACION.md](INSTALACION.md#red-del-instituto-aula-virtual)).
 - **Por nombre, no por `localhost`.** Dentro de la red `aplicacion`, cada contenedor encuentra a los demás por el nombre del servicio (`php`, `db`). `localhost` dentro de un contenedor es el propio contenedor.
 - **Solo dos puertos abiertos.** Se publican 8081 y 8082, y solo en `127.0.0.1`: nadie de fuera de tu PC puede entrar. MariaDB y PHP-FPM no se publican.
 - **Contraseñas.** Están en `contenedores/.env` (lo crea `scripts/preparar-docker.sh`, permisos 600, ignorado por Git). Compose las pasa como variables de entorno; `java/tornejos.xml` lee `${JAVA_DB_PASSWORD}`.

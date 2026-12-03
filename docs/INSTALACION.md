@@ -260,6 +260,7 @@ Portainer arranca solo al encender el PC; los cuatro contenedores del proyecto, 
 |---|---|---|
 | `service "db" has no container to start`, o salen otros contenedores, o aparece «Gordon / docker ai» | El comando `docker` está usando **Docker Desktop** | `docker context use default`. Para que no vuelva a pasar: desinstálalo (`sudo apt remove docker-desktop` / `sudo dnf remove docker-desktop`) |
 | Al construir: `error getting credentials ... docker-credential-desktop: executable file not found` | Docker Desktop dejó `"credsStore": "desktop"` en `~/.docker/config.json` | `cp ~/.docker/config.json ~/.docker/config.json.bak` y luego `sed -i '/"credsStore": "desktop",/d' ~/.docker/config.json` |
+| Con Docker encendido, **no carga el aula virtual** (`aulavirtual.iesthosicodina.cat`) u otra web del instituto | La web usa una IP interna del rango `172.16.0.0/12` y una red de Docker en `172.16.0.0/12` «se la queda» | El proyecto ya usa `10.254.100.0/24`. Para que ninguna red de Docker vuelva a chocar, ver [Red del instituto](#red-del-instituto-aula-virtual) |
 | `permission denied ... docker.sock` | Tu usuario no está en el grupo `docker` | `sudo usermod -aG docker $USER` y cierra sesión, o usa `sudo docker ...` |
 | `Cannot connect to the Docker daemon` | Docker está parado | `sudo systemctl start docker` |
 | `port is already allocated` / `address already in use` | Otro programa usa el 8081, 8082 o 9443 (a menudo `aea2-apache`) | `docker stop aea2-apache`; para ver quién lo usa: `sudo ss -ltnp \| grep 8081` |
@@ -269,6 +270,36 @@ Portainer arranca solo al encender el PC; los cuatro contenedores del proyecto, 
 | Java da **403 Forbidden** en Docker | Se está usando el WAR de la rama 4 | Usa `contenedores/java/tornejos.war` (ver [DOCKER.md](DOCKER.md#war-de-java-por-qué-no-es-el-de-la-rama-4)) |
 | Fedora: `aea2-apache` da 403 | SELinux no deja leer la carpeta | Usa el comando con `:Z` del paso 7 |
 | `curl: orden no encontrada` | Falta curl | `sudo apt install curl` / `sudo dnf install curl` |
+
+## Red del instituto (aula virtual)
+
+Docker crea sus redes, por defecto, en `172.17.0.0/16`, `172.18.0.0/16`, etc. En la red del instituto, **`aulavirtual.iesthosicodina.cat` usa una IP interna de ese rango**: si Docker crea una red en ese rango, el PC envía ese tráfico a Docker y el aula virtual deja de cargar.
+
+- **Este proyecto ya lo evita:** `contenedores/compose.yaml` fija su red en `10.254.100.0/24`.
+- **Para que tampoco choquen otras redes de Docker** (la de Portainer y las de otros proyectos), configura los rangos de Docker una sola vez:
+
+| Docker instalado con apt o dnf | Docker instalado con snap (Ubuntu) |
+|---|---|
+| Archivo `/etc/docker/daemon.json` | Archivo `/var/snap/docker/current/config/daemon.json` |
+| Reiniciar: `sudo systemctl restart docker` | Reiniciar: `sudo snap restart docker` |
+
+Contenido del archivo (si ya tiene otras opciones, añade estas dos):
+
+```json
+{
+    "bip": "10.254.0.1/24",
+    "default-address-pools": [{ "base": "10.254.0.0/16", "size": 24 }]
+}
+```
+
+Después, para que las redes se vuelvan a crear con los rangos nuevos:
+
+```bash
+cd contenedores
+docker compose down && docker compose up -d      # los datos se conservan
+```
+
+Para comprobarlo: `ip route get $(getent hosts aulavirtual.iesthosicodina.cat | cut -d" " -f1)` tiene que salir por tu tarjeta de red (por ejemplo `dev eno2`), no por `docker0` ni por `br-…`.
 
 ## Empezar de cero
 

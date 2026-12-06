@@ -1,0 +1,66 @@
+name: aea2-contenedores
+services:
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - php
+    networks: [aplicacion]
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: portal_lectura
+      DB_PASSWORD: ${PHP_DB_PASSWORD:?Completa PHP_DB_PASSWORD en .env}
+      ALLOW_LAB_WRITE: "0"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [aplicacion]
+  db:
+    build:
+      context: .
+      dockerfile: db/Dockerfile
+    environment:
+      MARIADB_DATABASE: puntdejoc
+      MARIADB_USER: portal_lectura
+      MARIADB_PASSWORD: ${PHP_DB_PASSWORD:?Completa PHP_DB_PASSWORD en .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Completa DB_ROOT_PASSWORD en .env}
+      JAVA_DB_PASSWORD: ${JAVA_DB_PASSWORD:?Completa JAVA_DB_PASSWORD en .env}
+    volumes:
+      - dades:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      start_period: 20s
+      retries: 20
+    networks: [aplicacion]
+  java:
+    build:
+      context: .
+      dockerfile: java/Dockerfile
+    ports:
+      - "127.0.0.1:8082:8080"
+    environment:
+      JAVA_DB_PASSWORD: ${JAVA_DB_PASSWORD:?Completa JAVA_DB_PASSWORD en .env}
+      CATALINA_OPTS: -Dorg.apache.tomcat.util.digester.PROPERTY_SOURCE=org.apache.tomcat.util.digester.EnvironmentPropertySource
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [aplicacion]
+networks:
+  aplicacion:
+    # Rango fijo fuera de 172.16.0.0/12: en el instituto, aulavirtual.iesthosicodina.cat
+    # usa una IP interna de 172.16.0.0/12 y una red de Docker en ese rango lo deja inaccesible.
+    ipam:
+      config:
+        - subnet: 10.254.100.0/24
+volumes:
+  dades:

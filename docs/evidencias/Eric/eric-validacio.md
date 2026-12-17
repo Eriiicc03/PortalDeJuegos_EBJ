@@ -25,13 +25,13 @@ Comprobado con peticiones HTTP (respuesta 200). En las páginas con base de dato
 
 ## No funciona o falta
 
-| Encargo    | Problema                             | Detalle                                                                                                                                                                           |
-| ---------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 3. MariaDB | **Falta el SQL original**            | Las guías mencionan un Markdown con las tablas que no está en el repo. Las tablas se han deducido del código y los datos de prueba son inventados (`~/.puntdejoc-run/schema.sql`) |
-| 5. Docker  | **No se ha hecho**                   | Faltan `intalacioDockerCompose.sh`, `compose.yaml`, `.env.example` y la carpeta `estatica`. El servicio de Docker está parado y arrancarlo necesita `sudo`                        |
-| 5. Docker  | Puertos 8081, 8082 y 9443            | No hay nada escuchando en esos puertos (web, Java y Portainer en contenedores)                                                                                                    |
-| Menú       | Enlace **"05 - Docker"**             | Apunta a `127.0.0.1:8081`, donde no hay nada                                                                                                                                      |
-| Menú       | Enlaces 01 a 03 desde la página Java | Apuntan a `http://127.0.0.1/` (puerto 80, Apache), que no está activo                                                                                                             |
-| README     | `README.md` vacío                    | Solo contiene el título `# PuntDeJocweb`                                                                                                                                          |
+| Encargo    | Problema                             | Detalle                                                                                               |
+| ---------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| 3. MariaDB | **Falta el SQL original**            | Las guías mencionan un Markdown con las tablas que no está en el repo.(`~/.puntdejoc-run/schema.sql`) |
+| 5. Docker  | **No se ha hecho**                   | Faltan `intalacioDockerCompose.sh`, `compose.yaml`, `.env.example` y la carpeta `estatica`.           |
+| 5. Docker  | Puertos 8081, 8082 y 9443            | No hay nada escuchando en esos puertos (web, Java y Portainer en contenedores)                        |
+| Menú       | Enlace **"05 - Docker"**             | Apunta a `127.0.0.1:8081`, donde no hay nada                                                          |
+| Menú       | Enlaces 01 a 03 desde la página Java | Apuntan a `http://127.0.0.1/` (puerto 80, Apache), que no está activo                                 |
+| README     | `README.md` vacío                    | Solo contiene el título `# PuntDeJocweb`                                                              |
 
 ---

@@ -5,7 +5,7 @@
 
 ---
 
-## ✅ Funciona
+## Funciona
 
 Comprobado con peticiones HTTP (respuesta 200). En las páginas con base de datos también se ha comprobado que salen datos.
 
@@ -21,19 +21,7 @@ Comprobado con peticiones HTTP (respuesta 200). En las páginas con base de dato
 
 ---
 
-## ⚠️ Funciona, pero no como dice la guía
-
-| Encargo        | Qué dice la guía                                    | Problema                                                                                                | Cómo se ha resuelto                                                                |
-| -------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| 1. Estática    | Apache + `/var/www/html`                            | Sin `sudo` no se puede arrancar Apache ni escribir en `/var/www/html`                                   | Servidor de PHP (`php -S`) en el puerto **8000**                                   |
-| 2. PHP         | Apache + PHP-FPM                                    | Hace falta `sudo`                                                                                       | Servidor de PHP (`php -S`); PHP 8.5 ya estaba instalado                            |
-| 3. MariaDB     | Servicio `mariadb` del sistema                      | Sin `sudo`, y AppArmor no deja a MariaDB escribir en la carpeta personal                                | Instancia propia con los datos en `/tmp/...`: **se pierden al reiniciar**          |
-| 3. MariaDB     | Poner usuario y contraseña en `public/index.php`    | Esas variables no se usan: el código lee `DB_HOST`, `DB_USER` y `DB_PASSWORD` desde `src/funciones.php` | Se pasan como variables de entorno                                                 |
-| 4. Java/Tomcat | `systemctl` + `/etc/tomcat10` + `/var/lib/tomcat10` | Hace falta `sudo`                                                                                       | Instancia propia de Tomcat en `~/.puntdejoc-run/tomcat` con la misma configuración |
-
----
-
-## ❌ No funciona o falta
+## No funciona o falta
 
 | Encargo    | Problema                             | Detalle                                                                                                                                                                           |
 | ---------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -45,15 +33,3 @@ Comprobado con peticiones HTTP (respuesta 200). En las páginas con base de dato
 | README     | `README.md` vacío                    | Solo contiene el título `# PuntDeJocweb`                                                                                                                                          |
 
 ---
-
-## 🔧 Cómo arrancarlo y pararlo
-
-```bash
-# Arrancar todo (si no existe la BD, la vuelve a crear)
-~/.puntdejoc-run/start.sh
-
-# Parar todo
-pkill -f "mariadbd.*scratchpad"
-pkill -f "php -S 127.0.0.1:8000"
-CATALINA_BASE=~/.puntdejoc-run/tomcat /usr/share/tomcat10/bin/catalina.sh stop
-```
